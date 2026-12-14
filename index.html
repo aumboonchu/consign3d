@@ -272,6 +272,42 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
  .side{border-top:0;box-shadow:0 -4px 16px -6px rgb(5 46 22/.35)}
  nav button[aria-current=page]{background:rgb(255 255 255/.12)}
 }
+/* stock count */
+.cprog{background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 12px}
+.cpt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.cpt b{color:var(--ink);font-size:18px}
+.cpt .dn{color:var(--due);font-weight:600}.cpt .up{color:var(--acc-t);font-weight:600}
+.cbar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,var(--card));margin-top:8px;overflow:hidden}.cbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:inherit;transition:width .2s ease-out}
+.cbarx{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.cbarx .qs{flex:1 1 220px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{min-height:38px;border:0;background:none;border-radius:8px;padding:0 12px;font-size:14px;color:var(--mut)}
+.seg button small{font-variant-numeric:tabular-nums;margin-inline-start:2px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(5 46 22/.15)}
+.clist{display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:background-color .15s ease-out,border-color .15s ease-out}
+.crow .thumb{width:52px;height:52px;border-radius:10px}
+.crow.ok{background:color-mix(in srgb,var(--acc) 6%,var(--card));border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.crow.diff{background:color-mix(in srgb,var(--warn) 7%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.cinfo{display:flex;flex-direction:column;gap:2px;min-width:0}.cinfo>b{font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cinfo>span{font-size:13px;color:var(--mut)}.cinfo>span b{color:var(--ink)}
+.cb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin-top:2px}
+.cb .i{width:13px;height:13px}
+.cb.todo{background:var(--soft);color:var(--mut)}.cb.ok{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-t)}
+.cb.up{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-t)}.cb.dn{background:color-mix(in srgb,var(--due) 12%,transparent);color:var(--due)}
+.cctl{display:flex;align-items:center;gap:8px}
+.cok{min-height:44px;padding:0 12px;font-size:14px}.cok .i{width:16px;height:16px}
+.crow.ok .cok{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.cstp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.cstp button{border:0;border-radius:0;min-height:44px;width:44px;padding:0;background:none;color:var(--mut)}.cstp button:hover{background:var(--soft);color:var(--ink)}
+.cstp input{width:64px;min-height:44px;border:0;border-inline:1px solid var(--line);border-radius:0;text-align:center;font:600 18px var(--f-h);font-variant-numeric:tabular-nums;padding:0;-moz-appearance:textfield}
+.cstp input::-webkit-inner-spin-button,.cstp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cstp input::placeholder{color:color-mix(in srgb,var(--mut) 55%,transparent);font-weight:500}
+.cstp:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.crow.diff .cstp input{color:var(--warn)}
+.cbulk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:600px){.cnt .two{grid-template-columns:1fr 1fr;gap:8px}.cnt .two label{margin-bottom:8px;font-size:13px}.cprog{padding:8px 12px;margin:0 0 8px}.cpt{font-size:13px}.cpt b{font-size:16px}.cbar{margin-top:6px;height:6px}.cbarx{gap:8px;margin-bottom:8px}.cnt .chips{margin-bottom:8px}.crow{grid-template-columns:48px minmax(0,1fr);gap:10px}.crow .thumb{width:48px;height:48px}.cctl{grid-column:1/-1;justify-content:space-between}.cstp input{width:72px}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.cbar i,.crow{transition:none}}
+.rcv .crow.ok .cstp input{color:var(--acc-t)}
+@media(max-width:600px){.rcv .cctl{justify-content:flex-end}}
 /* sign-in gate */
 .gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
 .gcard{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;box-shadow:0 12px 32px -16px #0f172a30}
@@ -618,36 +654,96 @@ function inForm(){
 }
 
 /* central stock: receive (stk = add printed pieces) or count (adj = set the real number) */
-function stockForm(type){
+/* central stock count: a checklist made for counting on the shelf */
+function centralCountForm(){
   const list=prods();if(!list.length){toast('เพิ่มสินค้าก่อน');return}
-  const cs=centralOf();const isA=type==='adj';
-  openDlg(isA?'ตรวจนับคลังกลาง':'รับสินค้าเข้าคลังกลาง',`<form id="fm"><div class="two"><label>วันที่ <input type="date" name="date" value="${today()}" required></label><label>หมายเหตุ <input name="note" placeholder="${isA?'เช่น นับสิ้นเดือน':'เช่น Print ล็อต 12'}"></label></div>
-  <div class="qbar"><label class="qs">${ic('search')}<input type="search" id="qq" placeholder="ค้นหาสินค้า" aria-label="ค้นหาสินค้า" autocomplete="off"></label>${isA?`<button type="button" data-q="same" title="ใส่ยอดเท่ากับในระบบทุกแถว แล้วแก้เฉพาะที่ไม่ตรง">${ic('copy')}ใส่ตามระบบ</button>`:''}<button type="button" class="ghost" data-q="clear">ล้าง</button></div>
-  <p class="qhint">${isA?'ใส่จำนวนที่นับได้จริง · ช่องว่าง = ไม่เปลี่ยน':'ใส่จำนวนที่ผลิตเสร็จ/รับเข้า · ช่องว่าง = ไม่รับ'} · Enter หรือ ↓ ไปแถวถัดไป</p>
-  <table class="qt"><thead><tr><th>สินค้า</th><th>ทุน ฿</th><th>ในคลัง</th><th>${isA?'นับได้จริง':'รับเข้า'}</th><th>${isA?'ต่าง':'หลังรับ'}</th></tr></thead><tbody>${list.map(p=>{const c=cs[p.id]||0;return `<tr data-c="${c}" data-cost="${+p.cost||0}" data-k="${esc(String(p.name||'').toLowerCase()+' '+String(p.sku||'').toLowerCase())}"><td class="qp"><div class="thumb" style="${p.img?`background-image:url('${p.img}')`:''}"></div><div><b>${esc(p.name)}</b><span class="qm">ในคลัง ${fm(c)} · ทุน ${fm(p.cost)} ฿</span></div></td><td class="c">${fm(p.cost)}</td><td class="c">${fm(c)}</td><td><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" name="q_${esc(p.id)}" placeholder="${isA?fm(Math.max(0,c)):'0'}" aria-label="${isA?'นับได้จริง':'รับเข้า'} ${esc(p.name)}"></td><td class="c qd">–</td></tr>`}).join('')}</tbody></table><p class="qnone" hidden>ไม่พบสินค้าที่ค้นหา</p></form>`,
-  `<div class="ftot"><span id="ms">${isA?'ปรับยอด':'รวมรับเข้า'}</span><b class="num" id="mt">0 ${isA?'รายการ':'ชิ้น'}</b></div><button data-close>ยกเลิก</button><button class="pri" form="fm" type="submit">${ic('ok')}${isA?'บันทึกยอดนับ':'บันทึกรับเข้า'}</button>`);
-  const f=$('#fm');const trs=[...f.querySelectorAll('.qt tbody tr')];const ins=trs.map(t=>t.querySelector('input'));
-  const sum=()=>{let n=0,v=0;trs.forEach((t,i)=>{const raw=ins[i].value.trim(),q=Math.max(0,Math.floor(+raw||0)),c=+t.dataset.c,d=t.querySelector('.qd');
-    if(raw===''){t.classList.remove('on');d.textContent='–';d.className='c qd';return}
-    if(isA){const df=q-c;t.classList.toggle('on',df!==0);d.textContent=df?(df>0?'+':'')+fm(df):'ตรง';d.className='c qd '+(df>0?'up':df<0?'dn':'');if(df)n++}
-    else{t.classList.toggle('on',q>0);d.textContent=fm(c+q);d.className='c qd'+(q?' up':'');n+=q;v+=q*+t.dataset.cost}});
-    $('#mt').textContent=fm(n)+(isA?' รายการ':' ชิ้น');$('#ms').textContent=isA?'ยอดที่ไม่ตรงกับระบบ':(n?`รวมรับเข้า · ทุน ${fb(v)} ฿`:'รวมรับเข้า')};
-  const vis=()=>ins.filter((x,i)=>!trs[i].hidden);
-  f.oninput=e=>{if(e.target.id==='qq'){const k=e.target.value.trim().toLowerCase();let c=0;trs.forEach(t=>{const h=!!k&&!t.dataset.k.includes(k);t.hidden=h;if(!h)c++});f.querySelector('.qnone').hidden=!!c;return}sum()};
+  const cs=centralOf(),C={},F={k:'',f:'all',g:''};   // C: pid -> counted number (absent = not counted yet)
+  const sys=p=>Math.max(0,cs[p.id]||0);
+  const gc=new Map();list.forEach(p=>{const g=pGroup(p);gc.set(g,(gc.get(g)||0)+1)});
+  const state=p=>!(p.id in C)?'todo':C[p.id]===sys(p)?'ok':'diff';
+  const badge=p=>{const st=state(p);if(st==='todo')return '<span class="cb todo">ยังไม่นับ</span>';if(st==='ok')return `<span class="cb ok">${ic('ok')}ตรง</span>`;const d=C[p.id]-sys(p);return d>0?`<span class="cb up">เกิน ${fm(d)}</span>`:`<span class="cb dn">ขาด ${fm(-d)}</span>`};
+  openDlg('ตรวจนับคลังกลาง',`<form id="fm" class="cnt"><div class="two"><label>วันที่ <input type="date" name="date" value="${today()}" required></label><label>หมายเหตุ <input name="note" placeholder="เช่น นับสิ้นเดือน"></label></div>
+  <div class="cprog" role="status" aria-live="polite"><div class="cpt"><span><b class="num" id="cpn">0</b> / ${fm(list.length)} รายการที่นับแล้ว</span><span id="cpd"></span></div><div class="cbar"><i id="cpb"></i></div></div>
+  <div class="cbarx"><label class="qs">${ic('search')}<input type="search" id="qq" placeholder="ค้นหาสินค้า" aria-label="ค้นหาสินค้า" autocomplete="off"></label>
+   <div class="seg" role="group" aria-label="แสดง"><button type="button" data-cf="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-cf="todo" aria-pressed="false">ยังไม่นับ <small id="ctn">${fm(list.length)}</small></button><button type="button" data-cf="diff" aria-pressed="false">ไม่ตรง <small id="cdn">0</small></button></div></div>
+  ${gc.size>1?`<div class="chips" role="group" aria-label="หมวดหมู่"><button type="button" data-cg2="" aria-pressed="true">ทุกหมวด</button>${[...gc].sort((a,b)=>(a[0]===NOCAT)-(b[0]===NOCAT)||b[1]-a[1]).map(([g,n])=>`<button type="button" data-cg2="${esc(g)}" aria-pressed="false">${esc(g)} <small>${fm(n)}</small></button>`).join('')}</div>`:''}
+  <div class="clist">${list.map(p=>`<div class="crow todo" data-pid="${esc(p.id)}" data-g="${esc(pGroup(p))}" data-k="${esc((String(p.name||'')+' '+String(p.sku||'')).toLowerCase())}"><div class="thumb" style="${p.img?`background-image:url('${p.img}')`:''}"></div><div class="cinfo"><b>${esc(p.name)}</b><span>ในระบบ <b class="num">${fm(sys(p))}</b>${p.cat?` · ${esc(p.cat)}`:''}</span><span class="cbw">${badge(p)}</span></div><div class="cctl"><button type="button" class="cok" data-cmatch aria-label="${esc(p.name)} นับได้ตรงกับระบบ ${fm(sys(p))}">${ic('ok')}ตรง</button><div class="cstp"><button type="button" data-cs2="-1" aria-label="ลดจำนวนที่นับ ${esc(p.name)}">${ic('minus')}</button><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" placeholder="${fm(sys(p))}" aria-label="นับได้จริง ${esc(p.name)} (ในระบบ ${fm(sys(p))})"><button type="button" data-cs2="1" aria-label="เพิ่มจำนวนที่นับ ${esc(p.name)}">${ic('plus')}</button></div></div></div>`).join('')}</div>
+  <p class="qnone" hidden>ไม่มีรายการในตัวกรองนี้</p>
+  <div class="cbulk"><button type="button" data-cfill>${ic('copy')}ที่ยังไม่นับ = ตรงตามระบบ</button><button type="button" class="ghost" data-cclr>ล้างที่นับทั้งหมด</button></div></form>`,
+  `<div class="ftot" role="status" aria-atomic="true"><span id="ms">ต้องปรับยอด</span><b class="num" id="mt">0 รายการ</b></div><button data-close>ยกเลิก</button><button class="pri" form="fm" type="submit">${ic('ok')}บันทึกยอดนับ</button>`);
+  const f=$('#fm'),rows=[...f.querySelectorAll('.crow')],byId=id=>list.find(p=>p.id===id);
+  function paint(r){const p=byId(r.dataset.pid),st=state(p);r.className='crow '+st;r.querySelector('.cbw').innerHTML=badge(p);const i=r.querySelector('input');if(document.activeElement!==i)i.value=p.id in C?C[p.id]:''}
+  function sum(){let n=0,d=0,up=0,dn=0,v=0;list.forEach(p=>{if(!(p.id in C))return;n++;const x=C[p.id]-sys(p);if(x){d++;x>0?up+=x:dn-=x;v+=x*(+p.cost||0)}});
+    $('#cpn').textContent=fm(n);$('#cpb').style.width=(n/list.length*100)+'%';$('#ctn').textContent=fm(list.length-n);$('#cdn').textContent=fm(d);
+    $('#cpd').innerHTML=d?[dn?`<span class="dn">ขาด ${fm(dn)} ชิ้น</span>`:'',up?`<span class="up">เกิน ${fm(up)} ชิ้น</span>`:''].filter(Boolean).join(' · '):n===list.length?'<span class="up">ตรงทุกรายการ</span>':'';
+    $('#mt').textContent=fm(d)+' รายการ';$('#ms').textContent=d?`ต้องปรับยอด · มูลค่าต่าง ${v>0?'+':''}${fb(v)} ฿`:'ต้องปรับยอด'}
+  function filt(){let c=0;rows.forEach(r=>{const p=byId(r.dataset.pid),st=state(p);const h=(F.k&&!r.dataset.k.includes(F.k))||(F.g&&r.dataset.g!==F.g)||(F.f==='todo'&&st!=='todo')||(F.f==='diff'&&st!=='diff');r.hidden=h;if(!h)c++});f.querySelector('.qnone').hidden=!!c}
+  const setC=(r,v)=>{const id=r.dataset.pid;if(v===null)delete C[id];else C[id]=Math.max(0,Math.floor(v));paint(r);sum()};
+  const vis=()=>rows.filter(r=>!r.hidden).map(r=>r.querySelector('input'));
+  f.addEventListener('input',e=>{const t=e.target;if(t.id==='qq'){F.k=t.value.trim().toLowerCase();filt();return}
+    const r=t.closest('.crow');if(!r)return;setC(r,t.value.trim()===''?null:+t.value)});
+  f.addEventListener('change',e=>{if(e.target.closest('.crow')&&F.f!=='all')filt()});
+  f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!f.contains(b))return;const d=b.dataset,r=b.closest('.crow');
+    if(r&&'cmatch' in d){setC(r,sys(byId(r.dataset.pid)));if(F.f!=='all')filt();const v=vis(),i=v.indexOf(r.querySelector('input'));return}
+    if(r&&d.cs2){const p=byId(r.dataset.pid);const cur=p.id in C?C[p.id]:sys(p);setC(r,cur+ +d.cs2);return}
+    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));filt();return}
+    if('cg2' in d){F.g=d.cg2;f.querySelectorAll('[data-cg2]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cg2===F.g));filt();return}
+    if('cfill' in d){rows.forEach(r=>{const p=byId(r.dataset.pid);if(!(p.id in C)){C[p.id]=sys(p);paint(r)}});sum();filt();return}
+    if('cclr' in d){Object.keys(C).forEach(k=>delete C[k]);rows.forEach(paint);sum();filt()}});
   f.onkeydown=e=>{const t=e.target;
     if(t.id==='qq'&&(e.key==='Enter'||e.key==='ArrowDown')){e.preventDefault();const v=vis()[0];if(v){v.focus();v.select()}return}
-    if(!ins.includes(t)||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+    if(t.type!=='number'||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
     e.preventDefault();const v=vis();const j=v.indexOf(t)+(e.key==='ArrowUp'?-1:1);
     if(j<0){$('#qq').focus();return}if(j>=v.length){$('.df .pri').focus();return}v[j].focus();v[j].select()};
-  f.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;
-    if(b.dataset.q==='same')trs.forEach((t,i)=>{ins[i].value=Math.max(0,+t.dataset.c)});else ins.forEach(x=>x.value='');sum()};
-  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const items=[];
-    trs.forEach((t,i)=>{const raw=ins[i].value.trim();if(raw==='')return;const q=Math.max(0,Math.floor(+raw||0)),c=+t.dataset.c,pid=ins[i].name.slice(2);
-      if(isA){if(q!==c)items.push({pid,before:c,remain:q,qty:q})}else if(q>0)items.push({pid,qty:q,cost:+P(pid).cost||0})});
-    if(!items.length){toast(isA?'ยอดที่นับตรงกับระบบทั้งหมด ไม่มีอะไรต้องปรับ':'ใส่จำนวนอย่างน้อย 1 รายการ');if(!isA){const v=vis()[0];if(v)v.focus()}else closeDlg();return}
-    const ev={type,date:fd.get('date'),note:fd.get('note'),items,no:nextNo(isA?'AJ':'RC'),ts:Date.now()};put('events',uid(),ev);closeDlg();
-    view='products';render();toast(isA?`ปรับยอดคลัง ${fm(items.length)} รายการแล้ว`:`รับเข้าคลัง ${fm(items.reduce((a,i)=>a+i.qty,0))} ชิ้นแล้ว`)};
-  setTimeout(()=>{const v=ins[0];if(v&&matchMedia('(min-width:601px)').matches)v.focus()},50);
+  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);
+    const items=list.filter(p=>p.id in C&&C[p.id]!==(cs[p.id]||0)).map(p=>({pid:p.id,before:cs[p.id]||0,remain:C[p.id],qty:C[p.id]}));
+    if(!Object.keys(C).length){toast('ยังไม่ได้นับรายการไหนเลย');const v=vis()[0];if(v)v.focus();return}
+    if(!items.length){toast('ยอดที่นับตรงกับระบบทั้งหมด ไม่มีอะไรต้องปรับ');closeDlg();return}
+    const ev={type:'adj',date:fd.get('date'),note:fd.get('note'),items,no:nextNo('AJ'),ts:Date.now()};put('events',uid(),ev);closeDlg();
+    view='products';render();toast(`ปรับยอดคลัง ${fm(items.length)} รายการแล้ว`)};
+  sum();
+}
+/* receive printed pieces into central stock: type or step the amount, see the new total right away */
+function stockForm(type){
+  if(type==='adj')return centralCountForm();
+  const list=prods();if(!list.length){toast('เพิ่มสินค้าก่อน');return}
+  const cs=centralOf(),Q={},F={k:'',f:'all',g:''};   // Q: pid -> pieces received
+  const gc=new Map();list.forEach(p=>{const g=pGroup(p);gc.set(g,(gc.get(g)||0)+1)});
+  const now=p=>cs[p.id]||0;
+  const badge=p=>{const q=Q[p.id]||0;return q?`<span class="cb ok">${ic('ok')}หลังรับ ${fm(now(p)+q)}</span>`:''};
+  openDlg('รับสินค้าเข้าคลังกลาง',`<form id="fm" class="cnt rcv"><div class="two"><label>วันที่รับ <input type="date" name="date" value="${today()}" required></label><label>หมายเหตุ <input name="note" placeholder="เช่น Print ล็อต 12"></label></div>
+  <div class="cbarx"><label class="qs">${ic('search')}<input type="search" id="qq" placeholder="ค้นหาสินค้า" aria-label="ค้นหาสินค้า" autocomplete="off"></label>
+   <div class="seg" role="group" aria-label="แสดง"><button type="button" data-cf="all" aria-pressed="true">ทั้งหมด <small>${fm(list.length)}</small></button><button type="button" data-cf="sel" aria-pressed="false">ที่จะรับ <small id="csn">0</small></button></div></div>
+  ${gc.size>1?`<div class="chips" role="group" aria-label="หมวดหมู่"><button type="button" data-cg2="" aria-pressed="true">ทุกหมวด</button>${[...gc].sort((a,b)=>(a[0]===NOCAT)-(b[0]===NOCAT)||b[1]-a[1]).map(([g,n])=>`<button type="button" data-cg2="${esc(g)}" aria-pressed="false">${esc(g)} <small>${fm(n)}</small></button>`).join('')}</div>`:''}
+  <div class="clist">${list.map(p=>`<div class="crow todo" data-pid="${esc(p.id)}" data-g="${esc(pGroup(p))}" data-k="${esc((String(p.name||'')+' '+String(p.sku||'')).toLowerCase())}"><div class="thumb" style="${p.img?`background-image:url('${p.img}')`:''}"></div><div class="cinfo"><b>${esc(p.name)}</b><span>ในคลัง <b class="num">${fm(now(p))}</b>${p.cat?` · ${esc(p.cat)}`:''}${+p.cost?` · ทุน ${fm(p.cost)} ฿`:''}</span><span class="cbw"></span></div><div class="cctl"><div class="cstp"><button type="button" data-cs2="-1" aria-label="ลดจำนวนรับ ${esc(p.name)}">${ic('minus')}</button><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" placeholder="0" aria-label="รับเข้า ${esc(p.name)} (ในคลัง ${fm(now(p))})"><button type="button" data-cs2="1" aria-label="เพิ่มจำนวนรับ ${esc(p.name)}">${ic('plus')}</button></div></div></div>`).join('')}</div>
+  <p class="qnone" hidden>ไม่มีรายการในตัวกรองนี้</p>
+  <div class="cbulk"><button type="button" class="ghost" data-cclr>ล้างทั้งหมด</button></div></form>`,
+  `<div class="ftot" role="status" aria-atomic="true"><span id="ms">รวมรับเข้า</span><b class="num" id="mt">0 ชิ้น</b></div><button data-close>ยกเลิก</button><button class="pri" form="fm" type="submit">${ic('ok')}บันทึกรับเข้า</button>`);
+  const f=$('#fm'),rows=[...f.querySelectorAll('.crow')],byId=id=>list.find(p=>p.id===id);
+  function paint(r){const p=byId(r.dataset.pid),q=Q[p.id]||0;r.className='crow '+(q?'ok':'todo');r.querySelector('.cbw').innerHTML=badge(p);const i=r.querySelector('input');if(document.activeElement!==i)i.value=q||''}
+  function sum(){let n=0,k=0,v=0;list.forEach(p=>{const q=Q[p.id]||0;if(q){k++;n+=q;v+=q*(+p.cost||0)}});
+    $('#csn').textContent=fm(k);$('#mt').textContent=fm(n)+' ชิ้น';$('#ms').textContent=k?`รวมรับเข้า ${fm(k)} รายการ${v?` · ทุน ${fb(v)} ฿`:''}`:'รวมรับเข้า'}
+  function filt(){let c=0;rows.forEach(r=>{const id=r.dataset.pid;const h=(F.k&&!r.dataset.k.includes(F.k))||(F.g&&r.dataset.g!==F.g)||(F.f==='sel'&&!Q[id]);r.hidden=h;if(!h)c++});f.querySelector('.qnone').hidden=!!c}
+  const setQ=(r,v)=>{const id=r.dataset.pid;v=Math.max(0,Math.floor(+v||0));if(v)Q[id]=v;else delete Q[id];paint(r);sum()};
+  const vis=()=>rows.filter(r=>!r.hidden).map(r=>r.querySelector('input'));
+  f.addEventListener('input',e=>{const t=e.target;if(t.id==='qq'){F.k=t.value.trim().toLowerCase();filt();return}
+    const r=t.closest('.crow');if(r)setQ(r,t.value)});
+  f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!f.contains(b))return;const d=b.dataset,r=b.closest('.crow');
+    if(r&&d.cs2){setQ(r,(Q[r.dataset.pid]||0)+ +d.cs2);if(F.f==='sel')filt();return}
+    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));filt();return}
+    if('cg2' in d){F.g=d.cg2;f.querySelectorAll('[data-cg2]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cg2===F.g));filt();return}
+    if('cclr' in d){Object.keys(Q).forEach(k=>delete Q[k]);rows.forEach(paint);sum();filt()}});
+  f.onkeydown=e=>{const t=e.target;
+    if(t.id==='qq'&&(e.key==='Enter'||e.key==='ArrowDown')){e.preventDefault();const v=vis()[0];if(v){v.focus();v.select()}return}
+    if(t.type!=='number'||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();const v=vis();const j=v.indexOf(t)+(e.key==='ArrowUp'?-1:1);
+    if(j<0){$('#qq').focus();return}if(j>=v.length){$('.df .pri').focus();return}v[j].focus();v[j].select()};
+  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);
+    const items=list.filter(p=>Q[p.id]>0).map(p=>({pid:p.id,qty:Q[p.id],cost:+p.cost||0}));
+    if(!items.length){toast('ใส่จำนวนที่รับเข้าอย่างน้อย 1 รายการ');const v=vis()[0];if(v)v.focus();return}
+    const ev={type:'stk',date:fd.get('date'),note:fd.get('note'),items,no:nextNo('RC'),ts:Date.now()};put('events',uid(),ev);closeDlg();
+    view='products';render();toast(`รับเข้าคลัง ${fm(items.reduce((a,i)=>a+i.qty,0))} ชิ้นแล้ว`)};
+  sum();
 }
 
 function moveForm(type){
