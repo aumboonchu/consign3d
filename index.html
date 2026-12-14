@@ -287,6 +287,24 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 .mrow>div{flex:1;min-width:0}.mrow b{display:block;font-weight:500}.mrow span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 .mrole{font-size:12px!important;padding:2px 10px;border-radius:999px;background:var(--soft)}
 .mh{font-size:16px;margin:20px 0 8px}
+/* account */
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--hi);color:var(--on-hi);font:600 16px/1 var(--f-h)}
+.av.lg{width:56px;height:56px;font-size:24px}
+.hacct{min-height:44px;min-width:44px;padding:0;border:0;background:none;border-radius:50%}
+.hacct[aria-current=page] .av{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.sacct{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:start;min-height:56px;padding:8px 10px;border:0;border-radius:10px;background:rgb(255 255 255/.06);color:var(--on-side)}
+.sacct:hover,.sacct[aria-current=page]{background:rgb(255 255 255/.14)}
+.sacct .sn{display:flex;flex-direction:column;min-width:0;line-height:1.3}.sacct b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sacct small{font-size:12px;color:var(--side-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc{display:grid;gap:16px;max-width:560px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.acard h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 14px}.acard h2 .i{color:var(--acc-t)}
+.aprof{display:flex;align-items:center;gap:14px}.aprof>div{flex:1;min-width:0}.aprof b{display:block;font:600 18px/1.3 var(--f-h)}.aprof div span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.ferr{color:var(--due);font-size:13px;margin:-8px 0 8px;min-height:0}.ferr:empty{display:none}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px;margin:0}.chk input{width:20px;height:20px;margin:0}
+#fpw .pri{margin-top:10px}
+button.out{color:var(--due);border-color:color-mix(in srgb,var(--due) 40%,var(--line))}
+button.out:hover{background:color-mix(in srgb,var(--due) 8%,transparent)!important;border-color:var(--due)!important}
+@media(max-width:760px){.sacct{display:none}.acard{padding:16px}.acard .pri,.acard .out{width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -880,9 +898,56 @@ async function loadMembers(){const el=$('#mem');if(!el)return;
   catch(e){el.innerHTML=`<p class="note">โหลดรายชื่อไม่ได้: ${esc(authMsg(e))}</p>`}}
 const _vSettings=vSettings;
 vSettings=function(m){_vSettings(m);if(!ME)return;const s=document.createElement('section');
-  s.innerHTML=`<h2>บัญชีผู้ใช้</h2><div class="mrow acct"><div><b>${esc(ME.name||ME.email)}</b><span>${esc(ME.email)} · ${ME.role==='owner'?'เจ้าของระบบ':'ทีมงาน'}</span></div><button data-act="logout">ออกจากระบบ</button></div>
+  s.innerHTML=`<h2>บัญชีผู้ใช้</h2><div class="mrow acct"><span class="av" aria-hidden="true">${esc(initial())}</span><div><b>${esc(ME.name||ME.email)}</b><span>${esc(ME.email)} · ${ME.role==='owner'?'เจ้าของระบบ':'ทีมงาน'}</span></div><button type="button" data-g="account">${ic('user')}จัดการบัญชี</button></div>
   ${ME.role==='owner'?`<h2>สมาชิกที่ใช้ข้อมูลร่วมกัน</h2><p class="note">ทุกคนที่อนุมัติแล้วจะเห็นและแก้ไขข้อมูลชุดเดียวกัน คนที่สมัครใหม่ต้องรอคุณอนุมัติก่อน</p><div id="mem"><p class="note">กำลังโหลด…</p></div>`:''}`;
   m.appendChild(s);loadMembers()};
+/* ---------- account page (web only): change password · sign out ---------- */
+Object.assign(IC,{user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  logout:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  key:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>'});
+const initial=()=>String((ME&&(ME.name||ME.email))||'?').trim().charAt(0).toUpperCase()||'?';
+function acctChrome(){if(!ME)return;
+  let h=$('#hacct');if(!h){h=document.createElement('button');h.id='hacct';h.type='button';h.className='hacct';h.dataset.g='account';$('#status').after(h)}
+  h.innerHTML=`<span class="av" aria-hidden="true">${esc(initial())}</span>`;h.setAttribute('aria-label','บัญชีของฉัน · '+(ME.name||ME.email));h.setAttribute('aria-current',view==='account'?'page':'false');
+  let sb=$('#sacct');if(!sb){sb=document.createElement('button');sb.id='sacct';sb.type='button';sb.className='sacct';sb.dataset.g='account';$('.side').appendChild(sb)}
+  sb.innerHTML=`<span class="av" aria-hidden="true">${esc(initial())}</span><span class="sn"><b>${esc(ME.name||ME.email)}</b><small>${esc(ME.email)}</small></span>`;sb.setAttribute('aria-current',view==='account'?'page':'false')}
+const _render=render;
+render=function(){
+  if(view!=='account'){_render();acctChrome();return}
+  $('#nav').innerHTML=TABS.map(([k,i,t])=>`<button data-tab="${k}" aria-current="false">${ic(i)}<span>${t}</span></button>`).join('');
+  $('#ttl').textContent='บัญชีของฉัน';$('#sub').textContent='เปลี่ยนรหัสผ่าน และออกจากระบบ';vAccount($('#main'));acctChrome()};
+function vAccount(m){const owner=ME.role==='owner';
+  m.innerHTML=`<div class="acc">
+  <section class="acard aprof"><span class="av lg" aria-hidden="true">${esc(initial())}</span><div><b>${esc(ME.name||'—')}</b><span>${esc(ME.email)}</span></div><span class="mrole">${owner?'เจ้าของระบบ':'ทีมงาน'}</span></section>
+  <section class="acard"><h2>${ic('key')}เปลี่ยนรหัสผ่าน</h2>
+   <form id="fpw" novalidate>
+    <input type="email" name="username" value="${esc(ME.email)}" autocomplete="username" hidden>
+    <label>รหัสผ่านปัจจุบัน <input name="cur" type="password" required autocomplete="current-password" aria-describedby="e-cur"></label><p class="ferr" id="e-cur" role="alert"></p>
+    <label>รหัสผ่านใหม่ <input name="pw" type="password" required minlength="8" autocomplete="new-password" aria-describedby="h-pw e-pw"></label><p class="note" id="h-pw" style="margin:-8px 0 4px">อย่างน้อย 8 ตัวอักษร</p><p class="ferr" id="e-pw" role="alert"></p>
+    <label>ยืนยันรหัสผ่านใหม่ <input name="pw2" type="password" required autocomplete="new-password" aria-describedby="e-pw2"></label><p class="ferr" id="e-pw2" role="alert"></p>
+    <label class="chk"><input type="checkbox" id="pwshow"> แสดงรหัสผ่าน</label>
+    <label class="chk"><input type="checkbox" name="rev" checked> ออกจากระบบในเครื่องอื่นทั้งหมด</label>
+    <button class="pri" type="submit">${ic('ok')}บันทึกรหัสผ่านใหม่</button>
+   </form></section>
+  <section class="acard"><h2>${ic('logout')}ออกจากระบบ</h2><p class="note">ออกจากระบบเฉพาะเครื่องนี้ ข้อมูลทั้งหมดยังอยู่ครบบนระบบ เข้าใหม่ได้ด้วยอีเมลและรหัสผ่านเดิม</p><button type="button" class="out" data-act="logout">${ic('logout')}ออกจากระบบ</button></section>
+  </div>`;
+  const f=$('#fpw'),E=k=>$('#e-'+k);
+  $('#pwshow').onchange=e=>f.querySelectorAll('input[type=password],input[data-pw]').forEach(i=>{i.dataset.pw=1;i.type=e.target.checked?'text':'password'});
+  f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));['cur','pw','pw2'].forEach(k=>E(k).textContent='');
+    let bad=null;
+    if(!v.cur){E('cur').textContent='ใส่รหัสผ่านปัจจุบัน';bad=bad||'cur'}
+    if(String(v.pw).length<8){E('pw').textContent='รหัสผ่านใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร';bad=bad||'pw'}
+    else if(v.pw===v.cur){E('pw').textContent='รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม';bad=bad||'pw'}
+    if(!bad&&v.pw!==v.pw2){E('pw2').textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';bad='pw2'}
+    if(bad){f.elements[bad].focus();return}
+    const b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='กำลังบันทึก…';
+    try{chk(await NC.auth.changePassword({currentPassword:v.cur,newPassword:v.pw,revokeOtherSessions:!!v.rev}));f.reset();toast('เปลี่ยนรหัสผ่านแล้ว'+(v.rev?' · ออกจากระบบในเครื่องอื่นแล้ว':''))}
+    catch(err){const msg=String(err&&err.message||''),code=String(err&&err.code||'');
+      if(/unauthori[sz]ed|session/i.test(msg)||/session_(expired|not_found)/.test(code)){E('pw2').textContent='เซสชันหมดอายุ ออกจากระบบแล้วเข้าใหม่อีกครั้ง'}
+      else if(/password|incorrect/i.test(msg)||code==='invalid_credentials'){E('cur').textContent='รหัสผ่านปัจจุบันไม่ถูกต้อง';f.elements.cur.focus()}
+      else E('pw2').textContent=authMsg(err)}
+    b.disabled=false;b.innerHTML=ic('ok')+'บันทึกรหัสผ่านใหม่'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g=account]');if(!b)return;e.stopPropagation();view='account';render();scrollTo(0,0)},true);
 boot();
 
 }
