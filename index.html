@@ -6,7 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<meta name="theme-color" content="#14532D">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1512" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ฝากขาย 3D">
@@ -16,13 +17,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-/* 60 · mint neutrals (surfaces)  30 · green (structure, selection)  10 · gold (main action, current place) */
---bg:light-dark(#EEF6F0,#08130D);--card:light-dark(#FFFFFF,#0F1F16);--soft:light-dark(#E3F0E7,#15291D);
---ink:light-dark(#0E2417,#E3F1E8);--mut:light-dark(#46604F,#9DB8A7);--line:light-dark(#CFE2D5,#22402E);
---pri:light-dark(#14532D,#4ADE80);--on-pri:light-dark(#FFFFFF,#052E16);
+/* 60 · near-white neutrals (surfaces, light sidebar)  30 · ink/grey text and lines  10 · green (actions, selection, current place) */
+--bg:light-dark(#F6F7F6,#0B0F0D);--card:light-dark(#FFFFFF,#121815);--soft:light-dark(#EEF2EF,#18201B);
+--ink:light-dark(#14201A,#E6EDE8);--mut:light-dark(#56625B,#9FABA3);--line:light-dark(#E2E7E3,#24302A);
+--pri:light-dark(#166534,#4ADE80);--on-pri:light-dark(#FFFFFF,#052E16);
 --acc:light-dark(#15803D,#22C55E);--acc-h:light-dark(#166534,#4ADE80);--on-acc:light-dark(#FFFFFF,#052E16);--acc-t:light-dark(#15803D,#4ADE80);
---side:light-dark(#14532D,#123A24);--on-side:#FFFFFF;--side-mut:rgb(255 255 255/.74);
---hi:light-dark(#F5B40A,#FBBF24);--hi-h:light-dark(#E0A100,#FCD34D);--on-hi:#231500;
+--side:light-dark(#FFFFFF,#0F1512);--on-side:light-dark(#14201A,#E6EDE8);--side-mut:light-dark(#56625B,#9FABA3);
+--hi:light-dark(#15803D,#22C55E);--hi-h:light-dark(#166534,#4ADE80);--on-hi:light-dark(#FFFFFF,#052E16);
 --due:light-dark(#DC2626,#F87171);--warn:light-dark(#B4530A,#FB923C);
 --f-h:Prompt,"Noto Sans Thai",system-ui,sans-serif;--f-b:"Noto Sans Thai",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -255,15 +256,15 @@ dialog::backdrop{background:#0f172a99}
 .wtbl tfoot td{font-weight:600;border-top:1px solid var(--line)}
 @media(max-width:600px){.wsteps li{flex-direction:column;gap:2px;font-size:12px;text-align:center;padding:6px 4px}.wgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wbd{padding:8px 10px 10px}.wnm{font-size:14px}.wft{font-size:12px}.wft>span:first-child .i{display:none}
  .wln{grid-template-columns:56px minmax(0,1fr)}.wln .wqty{grid-column:1/-1;justify-content:flex-end}.wtbl th:nth-child(3),.wtbl td:nth-child(3){display:none}}
-/* ---- 60:30:10 theme ---- */
-.side{background:var(--side);border-inline-end:0;color:var(--on-side)}
+/* ---- clean theme: light sidebar, green only where it matters ---- */
+.side{background:var(--side);border-inline-end:1px solid var(--line);color:var(--on-side)}
 .side .brand{color:var(--on-side)}
 .logo{background:var(--hi);color:var(--on-hi)}
 nav button{color:var(--side-mut);position:relative}
-nav button:hover{background:rgb(255 255 255/.09);color:var(--on-side)}
-nav button[aria-current=page]{background:rgb(255 255 255/.14);color:var(--on-side);font-weight:600}
-nav button[aria-current=page] svg{color:var(--hi)}
-.side button:focus-visible{outline-color:var(--hi)}
+nav button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--on-side)}
+nav button[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc-t);font-weight:600}
+nav button[aria-current=page] svg{color:var(--acc-t)}
+.side button:focus-visible{outline-color:var(--acc)}
 button.pri{background:var(--hi);border-color:var(--hi);color:var(--on-hi);font-weight:600}
 button.pri:hover{background:var(--hi-h);border-color:var(--hi-h)}
 button.pri:disabled{background:var(--soft);border-color:var(--line);color:var(--mut)}
@@ -277,8 +278,7 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 .wsteps li.on .num{color:var(--pri)}
 .tag.count{background:var(--pri)}
 @media(max-width:760px){
- .side{border-top:0;box-shadow:0 -4px 16px -6px rgb(5 46 22/.35)}
- nav button[aria-current=page]{background:rgb(255 255 255/.12)}
+ .side{border-inline-end:0;border-top:1px solid var(--line);box-shadow:0 -4px 16px -8px rgb(0 0 0/.12)}
 }
 /* stock count */
 .cprog{background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 12px}
@@ -289,7 +289,7 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 .seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
 .seg button{min-height:38px;border:0;background:none;border-radius:8px;padding:0 12px;font-size:14px;color:var(--mut)}
 .seg button small{font-variant-numeric:tabular-nums;margin-inline-start:2px}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(5 46 22/.15)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.12)}
 .clist{display:grid;gap:8px}
 .crow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:background-color .15s ease-out,border-color .15s ease-out}
 .crow .thumb{width:52px;height:52px;border-radius:10px}
@@ -336,8 +336,8 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 .av.lg{width:56px;height:56px;font-size:24px}
 .hacct{min-height:44px;min-width:44px;padding:0;border:0;background:none;border-radius:50%}
 .hacct[aria-current=page] .av{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
-.sacct{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:start;min-height:56px;padding:8px 10px;border:0;border-radius:10px;background:rgb(255 255 255/.06);color:var(--on-side)}
-.sacct:hover,.sacct[aria-current=page]{background:rgb(255 255 255/.14)}
+.sacct{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:start;min-height:56px;padding:8px 10px;border:0;border-radius:10px;background:var(--soft);color:var(--on-side)}
+.sacct:hover{background:color-mix(in srgb,var(--ink) 8%,var(--soft))}.sacct[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .sacct .sn{display:flex;flex-direction:column;min-width:0;line-height:1.3}.sacct b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sacct small{font-size:12px;color:var(--side-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acc{display:grid;gap:16px;max-width:560px}
 .acard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
@@ -847,11 +847,11 @@ async function drawDoc(ev){
     y+=50;
     if(ev.paid){x.save();x.translate(W/2-40,y-130);x.rotate(-0.18);x.strokeStyle='#0a7d3b';x.lineWidth=5;x.strokeRect(-120,-48,240,80);txt('ชำระแล้ว',0,10,`600 40px ${T}`,'#0a7d3b','center');x.restore()}
     if(qrText){const q=250,bx=pad,by=y-10;
-      x.fillStyle='#E3F0E7';x.fillRect(bx,by,W-pad*2,q+30);
-      x.fillStyle='#14532D';x.fillRect(bx,by,10,q+30);
+      x.fillStyle='#EDF5EF';x.fillRect(bx,by,W-pad*2,q+30);
+      x.fillStyle='#166534';x.fillRect(bx,by,10,q+30);
       drawQR(x,qrText,bx+30,by+15,q);
       const tx=bx+q+60;
-      txt('สแกนจ่ายด้วยพร้อมเพย์',tx,by+60,`600 30px ${T}`,'#14532D');
+      txt('สแกนจ่ายด้วยพร้อมเพย์',tx,by+60,`600 30px ${T}`,'#166534');
       txt('ทุกแอปธนาคาร · ยอดเงินใส่ไว้ให้แล้ว',tx,by+98,`400 20px ${T}`,'#555');
       txt(fb(ev.total)+' ฿',tx,by+168,`600 48px ${A}`,'#15803D');
       txt('พร้อมเพย์ '+ppShow(s.pp)+(s.owner?' · '+s.owner:''),tx,by+214,`400 22px ${T}`,'#111','left',W-pad-tx-20);
