@@ -130,7 +130,7 @@ dialog::backdrop{background:#0f172a99}
 .db{padding:16px}
 .df{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding:12px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
 .ftot{margin-inline-end:auto;line-height:1.2}
-.ftot span{display:block;font-size:13px;color:var(--mut)}
+.ftot>span{display:block;font-size:13px;color:var(--mut)}
 .ftot b{font-size:26px;color:var(--acc-t)}
 .lines{display:grid;gap:8px}
 .ln{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px}
@@ -284,7 +284,7 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 .cprog{background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 12px}
 .cpt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.cpt b{color:var(--ink);font-size:18px}
 .cpt .dn{color:var(--due);font-weight:600}.cpt .up{color:var(--acc-t);font-weight:600}
-.cbar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,var(--card));margin-top:8px;overflow:hidden}.cbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:inherit;transition:width .2s ease-out}
+.cbar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,var(--card));margin-top:8px;overflow:hidden}.cbar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:inherit;transform:scaleX(0);transform-origin:left;transition:transform var(--duration-fast) var(--ease-smooth-out)}
 .cbarx{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.cbarx .qs{flex:1 1 220px}
 .seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
 .seg button{min-height:38px;border:0;background:none;border-radius:8px;padding:0 12px;font-size:14px;color:var(--mut)}
@@ -316,6 +316,56 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
 @media (prefers-reduced-motion:reduce){.cbar i,.crow{transition:none}}
 .rcv .crow.ok .cstp input{color:var(--acc-t)}
 @media(max-width:600px){.rcv .cctl{justify-content:flex-end}}
+/* ---- motion (transitions.dev): modal, toast, page slide, tabs sliding, number subtle change, icon swap ---- */
+:root{--duration-fast:250ms;--ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1);
+--modal-open-dur:250ms;--modal-close-dur:150ms;--modal-scale:0.96;--modal-scale-close:0.96;--modal-ease:cubic-bezier(0.22, 1, 0.36, 1);
+--toast-open:350ms;--toast-close:250ms;--toast-distance:16px;--toast-blur:2px;--toast-scale:0.97;--toast-ease:cubic-bezier(0.22, 1, 0.36, 1);
+--page-slide-dur:250ms;--page-slide-distance:8px;--page-blur:3px;--page-slide-ease:cubic-bezier(0.22, 1, 0.36, 1);
+--tabs-dur:250ms;--tabs-ease:cubic-bezier(0.22, 1, 0.36, 1);
+--subtle-dur:455ms;--subtle-distance:0.14em;--subtle-blur:0.042em;--subtle-ease:cubic-bezier(0.22, 1, 0.36, 1);
+--icon-swap-dur:250ms;--icon-swap-blur:2px;--icon-swap-start-scale:0.25;--icon-swap-ease:ease-in-out}
+/* 1 · modal (native <dialog>) */
+.t-modal{transform-origin:center;transform:scale(var(--modal-scale));opacity:0;pointer-events:none;
+  transition:transform var(--modal-open-dur) var(--modal-ease),opacity var(--modal-open-dur) var(--modal-ease);will-change:transform,opacity}
+.t-modal.is-open{transform:scale(1);opacity:1;pointer-events:auto}
+.t-modal.is-closing{transform:scale(var(--modal-scale-close));opacity:0;pointer-events:none;
+  transition:transform var(--modal-close-dur) var(--modal-ease),opacity var(--modal-close-dur) var(--modal-ease)}
+.t-modal::backdrop{opacity:0;transition:opacity var(--modal-open-dur) var(--modal-ease)}
+.t-modal.is-open::backdrop{opacity:1}
+.t-modal.is-closing::backdrop{opacity:0;transition-duration:var(--modal-close-dur)}
+/* 2 · toast */
+.t-toast{opacity:0;transform:translateY(var(--toast-distance)) scale(var(--toast-scale));filter:blur(var(--toast-blur));will-change:transform,opacity,filter;
+  transition:opacity var(--toast-close) var(--toast-ease),transform var(--toast-close) var(--toast-ease),filter var(--toast-close) var(--toast-ease)}
+.t-toast.is-open{opacity:1;transform:translateY(0) scale(1);filter:blur(0);
+  transition:opacity var(--toast-open) var(--toast-ease),transform var(--toast-open) var(--toast-ease),filter var(--toast-open) var(--toast-ease)}
+/* 3 · page side-by-side, entering half: steps re-render, so only the incoming step moves (next: from the right, back: from the left) */
+.t-page-in{animation:t-page-in var(--page-slide-dur) var(--page-slide-ease) both}
+@keyframes t-page-in{from{opacity:0;transform:translateX(var(--t-page-from-x,0px));filter:blur(var(--page-blur))}}
+/* 4 · tabs sliding on segmented filters */
+.seg{position:relative}
+.seg .t-tabs-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;background:var(--card);border-radius:8px;box-shadow:0 1px 2px rgb(0 0 0/.12);transform:translateX(0);
+  transition:transform var(--tabs-dur) var(--tabs-ease),width var(--tabs-dur) var(--tabs-ease);will-change:transform,width;z-index:0;pointer-events:none}
+.seg.has-pill button{position:relative;z-index:1;transition:color var(--tabs-dur) var(--tabs-ease)}
+.seg.has-pill button[aria-pressed=true]{background:none;box-shadow:none}
+/* 5 · number subtle change */
+.t-subtle-number{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.t-subtle-slot{position:relative;display:inline-block}
+.t-subtle-new{display:inline-block}
+.t-subtle-old{position:absolute;inset:0;text-align:center;pointer-events:none}
+.t-subtle-number.is-animating .t-subtle-new{animation:t-subtle-in var(--subtle-dur) var(--subtle-ease) both}
+.t-subtle-number.is-animating .t-subtle-old{animation:t-subtle-out var(--subtle-dur) var(--subtle-ease) both}
+@keyframes t-subtle-in{from{transform:translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1)));opacity:0;filter:blur(var(--subtle-blur))}}
+@keyframes t-subtle-out{to{transform:translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1) * -1));opacity:0;filter:blur(var(--subtle-blur))}}
+/* 6 · icon swap (+ to check on product cards) */
+.t-icon-swap{position:relative;display:inline-grid}
+.t-icon-swap .t-icon{grid-area:1/1;display:grid;transition:opacity var(--icon-swap-dur) var(--icon-swap-ease),filter var(--icon-swap-dur) var(--icon-swap-ease),transform var(--icon-swap-dur) var(--icon-swap-ease)}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],.t-icon-swap[data-state="b"] .t-icon[data-icon="b"]{opacity:1;filter:blur(0);transform:scale(1)}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],.t-icon-swap[data-state="b"] .t-icon[data-icon="a"]{opacity:0;filter:blur(var(--icon-swap-blur));transform:scale(var(--icon-swap-start-scale))}
+@media (prefers-reduced-motion: reduce){
+  .t-modal,.t-modal::backdrop,.t-toast,.seg .t-tabs-pill,.seg.has-pill button,.t-icon-swap .t-icon{transition:none !important}
+  .t-page-in{animation:none !important}
+  .t-subtle-number .t-subtle-new{animation:none !important}
+  .t-subtle-number .t-subtle-old{display:none}}
 /* sign-in gate */
 .gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
 .gcard{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;box-shadow:0 12px 32px -16px #0f172a30}
@@ -436,7 +486,28 @@ function nextNo(prefix){const ym=today().slice(0,7).replace('-','');const n=Obje
 const TABS=[['stock','grid','สต็อก','สต็อกที่ร้าน','ของที่ฝากอยู่แต่ละร้าน ตรวจนับและคิดเงินเมื่อครบรอบ'],['history','history','ประวัติ','ประวัติ / ใบเสร็จ','การส่งของ ตรวจนับ และยอดเรียกเก็บทั้งหมด'],['products','warehouse','คลัง','คลังสินค้า','ของที่อยู่กับเรา (ยังไม่ได้ส่งเข้าร้าน) และรายการสินค้าพร้อมราคาทุน'],['shops','store','ร้านค้า','ร้านที่ฝากขาย','ร้านค้าและผู้ติดต่อ'],['settings','settings','ตั้งค่า','ตั้งค่า','ข้อมูลบนใบเสร็จ พร้อมเพย์ และสำรองข้อมูล']];
 function renderNav(){$('#nav').innerHTML=TABS.map(([k,i,t])=>`<button data-tab="${k}" aria-current="${view===k?'page':'false'}">${ic(i)}<span>${t}</span></button>`).join('');const T=TABS.find(x=>x[0]===view);$('#ttl').textContent=T[3];$('#sub').textContent=T[4]}
 function render(){renderNav();const m=$('#main');({stock:vStock,history:vHistory,products:vProducts,shops:vShops,settings:vSettings})[view](m)}
-let tt;function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:99;max-width:90vw';document.body.append(el)}el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2800)}
+function reduceMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function msVar(v,d){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v))||d}
+/* 4 · tabs sliding: one pill per .seg, moved to the pressed button */
+function segMove(bar,animate=true){if(!bar)return;let pill=bar.querySelector('.t-tabs-pill');
+  if(!pill){pill=document.createElement('span');pill.className='t-tabs-pill';pill.setAttribute('aria-hidden','true');bar.prepend(pill);bar.classList.add('has-pill');animate=false}
+  const tab=bar.querySelector('button[aria-pressed=true]')||bar.querySelector('button');if(!tab)return;
+  const put=()=>{pill.style.transform=`translateX(${tab.offsetLeft}px)`;pill.style.width=`${tab.offsetWidth}px`};
+  if(!animate){const prev=pill.style.transition;pill.style.transition='none';put();void pill.offsetWidth;pill.style.transition=prev}else put()}
+addEventListener('resize',()=>document.querySelectorAll('.seg.has-pill').forEach(x=>segMove(x,false)));
+/* 5 · number subtle change: el holds "<number> <suffix>"; only the digits that changed move */
+function numTo(el,next,suf=''){if(!el)return;let num=el.querySelector('.t-subtle-number');
+  const prevV=num?+num.dataset.v:+(el.textContent.replace(/[^\d.-]/g,'')||0);
+  if(!num){el.textContent='';num=document.createElement('span');num.className='t-subtle-number';el.append(num,document.createTextNode(suf))}else el.lastChild.textContent=suf;
+  const prev=fm(prevV),str=fm(next);num.dataset.v=next;num.setAttribute('aria-label',str);
+  if(prev===str&&num.textContent===str)return;
+  num.style.setProperty('--subtle-dir',next>=prevV?'1':'-1');num.classList.remove('is-animating');num.replaceChildren();const same=prev.length===str.length;
+  [...str].forEach((ch,i)=>{if(same&&prev[i]===ch){num.append(ch);return}const slot=document.createElement('span');slot.className='t-subtle-slot';
+    if(same){const o=document.createElement('span');o.className='t-subtle-old';o.setAttribute('aria-hidden','true');o.textContent=prev[i];slot.append(o)}
+    const f=document.createElement('span');f.className='t-subtle-new';f.textContent=ch;slot.append(f);num.append(slot)});
+  void num.offsetHeight;num.classList.add('is-animating');
+  clearTimeout(num._t);num._t=setTimeout(()=>num.querySelectorAll('.t-subtle-old').forEach(o=>o.remove()),reduceMotion()?0:msVar('--subtle-dur',455)+50)}
+let tt;function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.className='t-toast';el.hidden=true;el.style.cssText='position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:20px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:99;max-width:90vw';document.body.append(el)}el.textContent=t;clearTimeout(tt);if(el.hidden){el.hidden=false;void el.offsetWidth}el.classList.add('is-open');tt=setTimeout(()=>{el.classList.remove('is-open');tt=setTimeout(()=>el.hidden=true,reduceMotion()?0:msVar('--toast-close',250))},2800)}
 
 function shopBar(){const sh=shops();if(!curShop||!S.shops[curShop])curShop=sh[0]?.id||null;return `<div class="shopbar">${sh.map(s=>`<button data-shop="${esc(s.id)}" aria-pressed="${s.id===curShop}">${ic('store')}${esc(s.name)}</button>`).join('')}<button class="ghost" data-act="news" aria-label="เพิ่มร้าน">${ic('plus')}</button></div>`}
 const stp=(name,val,max,label,cap)=>`<div class="stp">${cap?`<span>${cap}</span>`:''}<button type="button" data-step="-1" aria-label="ลด ${label}">${ic('minus')}</button><input type="number" inputmode="numeric" min="0" ${max!=null?`max="${max}"`:''} step="1" name="${name}" value="${val}" placeholder="0" aria-label="${label}"><button type="button" data-step="1" aria-label="เพิ่ม ${label}">${ic('plus')}</button></div>`;
@@ -529,8 +600,12 @@ function vSettings(m){
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');
-function openDlg(title,body,foot){dlg.innerHTML=`<div class="dh"><h3>${title}</h3><button class="ghost" data-close aria-label="ปิด">${ic('x')}</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}`;if(!dlg.open)dlg.showModal()}
-const closeDlg=()=>dlg.close();
+function openDlg(title,body,foot){dlg.innerHTML=`<div class="dh"><h3>${title}</h3><button class="ghost" data-close aria-label="ปิด">${ic('x')}</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}`;clearTimeout(dlgT);dlg.classList.remove('is-closing');if(!dlg.open){dlg.classList.remove('is-open');dlg.showModal();void dlg.offsetWidth}dlg.classList.add('is-open');requestAnimationFrame(()=>dlg.querySelectorAll('.seg').forEach(x=>segMove(x,false)))}
+let dlgT;dlg.classList.add('t-modal');
+/* close-then-cleanup: dip to the closing scale, then really close */
+const closeDlg=()=>{if(!dlg.open)return;clearTimeout(dlgT);dlg.classList.remove('is-open');dlg.classList.add('is-closing');
+  dlgT=setTimeout(()=>{dlg.classList.remove('is-closing');dlg.close()},reduceMotion()?0:msVar('--modal-close-dur',150))};
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
 function ask(text,yes='ยืนยัน'){return new Promise(r=>{openDlg('ยืนยัน',`<p>${text}</p>`,`<button data-close>ยกเลิก</button><button class="pri" id="yes">${yes}</button>`);$('#yes').onclick=()=>{closeDlg();r(true)};dlg.addEventListener('close',()=>r(false),{once:true})})}
 
 /* ---------- pick from "Model ที่เคย Print" catalog ---------- */
@@ -601,10 +676,10 @@ function inForm(){
   const ovNote=()=>{const n=over().length;return `${n?`<span class="warn">${fm(n)} รายการมากกว่าที่มีในคลัง (คลังจะติดลบ)</span> · `:''}กดตัวเลขลัด หรือพิมพ์จำนวนเอง`};
   const card=p=>{const on=W.sel.has(p.id),c=cs[p.id]||0,sh=st[p.id]||0,q=W.sel.get(p.id);
     const lv=c<=0?'out':c<=2?'low':'ok',lt=c<0?`คลังติดลบ ${fm(c)}`:c===0?'หมดคลัง':c<=2?`เหลือ ${fm(c)}`:`คลัง ${fm(c)}`;
-    return `<button type="button" class="wbox ${lv}" data-wsel="${esc(p.id)}" aria-pressed="${on}" data-k="${esc((String(p.name||'')+' '+String(p.sku||'')).toLowerCase())}" data-g="${esc(pGroup(p))}" aria-label="${esc(p.name)} · ${lt} · ที่ร้าน ${fm(sh)}${on?' · เลือกแล้ว':''}"><span class="wph"><span class="wim" ${thumb(p)}>${p.img?'':ic('image')}</span><span class="wst"><i></i>${lt}</span><span class="wpk">${on?ic('ok'):ic('plus')}</span></span><span class="wbd">${p.cat?`<span class="wct">${esc(p.cat)}</span>`:''}<span class="wnm">${esc(p.name)}</span><span class="wft"><span>${ic('store')}ที่ร้าน <b class="num">${fm(sh)}</b></span><span>ทุน <b class="num">${fm(p.cost)}</b> ฿</span></span></span></button>`};
+    return `<button type="button" class="wbox ${lv}" data-wsel="${esc(p.id)}" aria-pressed="${on}" data-k="${esc((String(p.name||'')+' '+String(p.sku||'')).toLowerCase())}" data-g="${esc(pGroup(p))}" aria-label="${esc(p.name)} · ${lt} · ที่ร้าน ${fm(sh)}${on?' · เลือกแล้ว':''}"><span class="wph"><span class="wim" ${thumb(p)}>${p.img?'':ic('image')}</span><span class="wst"><i></i>${lt}</span><span class="wpk"><span class="t-icon-swap" data-state="${on?'b':'a'}"><span class="t-icon" data-icon="a">${ic('plus')}</span><span class="t-icon" data-icon="b">${ic('ok')}</span></span></span></span><span class="wbd">${p.cat?`<span class="wct">${esc(p.cat)}</span>`:''}<span class="wnm">${esc(p.name)}</span><span class="wft"><span>${ic('store')}ที่ร้าน <b class="num">${fm(sh)}</b></span><span>ทุน <b class="num">${fm(p.cost)}</b> ฿</span></span></span></button>`};
   const thumb=p=>`style="${p.img?`background-image:url('${p.img}')`:''}"`;
 
-  function draw(){
+  function draw(dir=0){
     const t=tot();let body='',foot='';
     if(W.step===1){
       const gc=new Map();rows.forEach(p=>{const g=pGroup(p);gc.set(g,(gc.get(g)||0)+1)});
@@ -626,7 +701,7 @@ function inForm(){
       ${ov.length?`<p class="warn" style="margin:12px 0 0">${fm(ov.length)} รายการส่งมากกว่าที่มีในคลัง (${ov.slice(0,3).map(([pid])=>esc(P(pid).name)).join(', ')}${ov.length>3?'…':''}) คลังจะติดลบ</p>`:''}`;
       foot=`<div class="ftot"><span>ส่งเข้า ${shopName}</span><b class="num">${fm(t.n)} ชิ้น</b></div><button type="button" id="wback">ย้อนกลับ</button><button class="pri" type="button" id="wsave">${ic('ok')}บันทึกการส่งของ</button>`;
     }
-    openDlg(`ส่งของเข้า · ${shopName}`,`<div id="wz">${body}</div>`,foot);
+    openDlg(`ส่งของเข้า · ${shopName}`,`<div id="wz"${dir?` class="t-page-in" style="--t-page-from-x:calc(var(--page-slide-distance) * ${dir})"`:''}>${body}</div>`,foot);
     dlg.querySelector('.db').scrollTop=0;
     wire();
   }
@@ -636,7 +711,7 @@ function inForm(){
     const z=$('#wz');filt();
     z.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
       if('wsel' in d){const id=d.wsel;W.sel.has(id)?W.sel.delete(id):W.sel.set(id,lq[id]||1);
-        const t=document.createElement('template');t.innerHTML=card({...P(id),id}).trim();const nb=t.content.firstChild;nb.hidden=b.hidden;b.replaceWith(nb);nb.focus({preventScroll:true});syncFoot();return}
+        const on=W.sel.has(id);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/ · เลือกแล้ว$/,'')+(on?' · เลือกแล้ว':''));b.querySelector('.t-icon-swap').dataset.state=on?'b':'a';syncFoot();return}
       if('wg' in d){W.g=d.wg;z.querySelectorAll('[data-wg]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.wg===W.g));filt();return}
       if('wlast' in d){for(const pid in lq)if(lq[pid]>0&&S.products[pid])W.sel.set(pid,lq[pid]);draw();toast(`เลือก ${fm(Object.keys(lq).length)} รายการตามรอบก่อนแล้ว`);return}
       if('wq' in d){const ln=b.closest('[data-pid]');W.sel.set(ln.dataset.pid,+d.wq);draw();return}
@@ -648,16 +723,16 @@ function inForm(){
       if(t.name&&t.name.startsWith('w_')){const pid=t.closest('[data-pid]').dataset.pid;const q=Math.max(0,Math.floor(+t.value||0));W.sel.set(pid,q);
         const ln=t.closest('.ln');ln.classList.toggle('over',q>(cs[pid]||0));ln.querySelectorAll('[data-wq]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.wq===q));syncFoot()}};
     const nx=$('#wnext'),bk=$('#wback'),sv=$('#wsave');
-    if(nx)nx.onclick=()=>{if(W.step===2){for(const[pid,q]of[...W.sel])if(!q)W.sel.delete(pid);if(!W.sel.size){W.step=1;draw();return}}W.step++;draw()};
-    if(bk)bk.onclick=()=>{W.step--;draw()};
+    if(nx)nx.onclick=()=>{if(W.step===2){for(const[pid,q]of[...W.sel])if(!q)W.sel.delete(pid);if(!W.sel.size){W.step=1;draw();return}}W.step++;draw(1)};
+    if(bk)bk.onclick=()=>{W.step--;draw(-1)};
     if(sv)sv.onclick=()=>{const d=$('#wdate');if(!d.value){d.focus();toast('ใส่วันที่ส่ง');return}
       const items=[...W.sel].filter(([,q])=>q>0).map(([pid,q])=>({pid,qty:q,cost:+P(pid).cost||0}));
       if(!items.length){W.step=1;draw();return}
       const id=uid();const ev={shop:curShop,type:'in',date:d.value,note:$('#wnote').value,items,no:nextNo('DO'),ts:Date.now()};put('events',id,ev);showDoc(id,ev)};
   }
   function syncFoot(){const t=tot(),f=dlg.querySelector('.df');if(!f)return;
-    if(W.step===1){f.querySelector('.ftot b').textContent=fm(W.sel.size)+' รายการ';$('#wnext').disabled=!W.sel.size}
-    if(W.step===2){f.querySelector('.ftot span').textContent=`รวม · ทุน ${fb(t.v)} ฿`;f.querySelector('.ftot b').textContent=fm(t.n)+' ชิ้น';$('#wnext').disabled=!t.n;const o=$('#wov');if(o)o.innerHTML=ovNote()}}
+    if(W.step===1){numTo(f.querySelector('.ftot b'),W.sel.size,' รายการ');$('#wnext').disabled=!W.sel.size}
+    if(W.step===2){f.querySelector('.ftot span').textContent=`รวม · ทุน ${fb(t.v)} ฿`;numTo(f.querySelector('.ftot b'),t.n,' ชิ้น');$('#wnext').disabled=!t.n;const o=$('#wov');if(o)o.innerHTML=ovNote()}}
   draw();
 }
 
@@ -682,9 +757,9 @@ function centralCountForm(){
   const f=$('#fm'),rows=[...f.querySelectorAll('.crow')],byId=id=>list.find(p=>p.id===id);
   function paint(r){const p=byId(r.dataset.pid),st=state(p);r.className='crow '+st;r.querySelector('.cbw').innerHTML=badge(p);const i=r.querySelector('input');if(document.activeElement!==i)i.value=p.id in C?C[p.id]:''}
   function sum(){let n=0,d=0,up=0,dn=0,v=0;list.forEach(p=>{if(!(p.id in C))return;n++;const x=C[p.id]-sys(p);if(x){d++;x>0?up+=x:dn-=x;v+=x*(+p.cost||0)}});
-    $('#cpn').textContent=fm(n);$('#cpb').style.width=(n/list.length*100)+'%';$('#ctn').textContent=fm(list.length-n);$('#cdn').textContent=fm(d);
+    numTo($('#cpn'),n);$('#cpb').style.transform=`scaleX(${list.length?n/list.length:0})`;$('#ctn').textContent=fm(list.length-n);$('#cdn').textContent=fm(d);
     $('#cpd').innerHTML=d?[dn?`<span class="dn">ขาด ${fm(dn)} ชิ้น</span>`:'',up?`<span class="up">เกิน ${fm(up)} ชิ้น</span>`:''].filter(Boolean).join(' · '):n===list.length?'<span class="up">ตรงทุกรายการ</span>':'';
-    $('#mt').textContent=fm(d)+' รายการ';$('#ms').textContent=d?`ต้องปรับยอด · มูลค่าต่าง ${v>0?'+':''}${fb(v)} ฿`:'ต้องปรับยอด'}
+    numTo($('#mt'),d,' รายการ');$('#ms').textContent=d?`ต้องปรับยอด · มูลค่าต่าง ${v>0?'+':''}${fb(v)} ฿`:'ต้องปรับยอด'}
   function filt(){let c=0;rows.forEach(r=>{const p=byId(r.dataset.pid),st=state(p);const h=(F.k&&!r.dataset.k.includes(F.k))||(F.g&&r.dataset.g!==F.g)||(F.f==='todo'&&st!=='todo')||(F.f==='diff'&&st!=='diff');r.hidden=h;if(!h)c++});f.querySelector('.qnone').hidden=!!c}
   const setC=(r,v)=>{const id=r.dataset.pid;if(v===null)delete C[id];else C[id]=Math.max(0,Math.floor(v));paint(r);sum()};
   const vis=()=>rows.filter(r=>!r.hidden).map(r=>r.querySelector('input'));
@@ -694,7 +769,7 @@ function centralCountForm(){
   f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!f.contains(b))return;const d=b.dataset,r=b.closest('.crow');
     if(r&&'cmatch' in d){setC(r,sys(byId(r.dataset.pid)));if(F.f!=='all')filt();const v=vis(),i=v.indexOf(r.querySelector('input'));return}
     if(r&&d.cs2){const p=byId(r.dataset.pid);const cur=p.id in C?C[p.id]:sys(p);setC(r,cur+ +d.cs2);return}
-    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));filt();return}
+    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));segMove(f.querySelector('.seg'));filt();return}
     if('cg2' in d){F.g=d.cg2;f.querySelectorAll('[data-cg2]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cg2===F.g));filt();return}
     if('cfill' in d){rows.forEach(r=>{const p=byId(r.dataset.pid);if(!(p.id in C)){C[p.id]=sys(p);paint(r)}});sum();filt();return}
     if('cclr' in d){Object.keys(C).forEach(k=>delete C[k]);rows.forEach(paint);sum();filt()}});
@@ -730,7 +805,7 @@ function stockForm(type){
   const f=$('#fm'),rows=[...f.querySelectorAll('.crow')],byId=id=>list.find(p=>p.id===id);
   function paint(r){const p=byId(r.dataset.pid),q=Q[p.id]||0;r.className='crow '+(q?'ok':'todo');r.querySelector('.cbw').innerHTML=badge(p);const i=r.querySelector('input');if(document.activeElement!==i)i.value=q||''}
   function sum(){let n=0,k=0,v=0;list.forEach(p=>{const q=Q[p.id]||0;if(q){k++;n+=q;v+=q*(+p.cost||0)}});
-    $('#csn').textContent=fm(k);$('#mt').textContent=fm(n)+' ชิ้น';$('#ms').textContent=k?`รวมรับเข้า ${fm(k)} รายการ${v?` · ทุน ${fb(v)} ฿`:''}`:'รวมรับเข้า'}
+    $('#csn').textContent=fm(k);numTo($('#mt'),n,' ชิ้น');$('#ms').textContent=k?`รวมรับเข้า ${fm(k)} รายการ${v?` · ทุน ${fb(v)} ฿`:''}`:'รวมรับเข้า'}
   function filt(){let c=0;rows.forEach(r=>{const id=r.dataset.pid;const h=(F.k&&!r.dataset.k.includes(F.k))||(F.g&&r.dataset.g!==F.g)||(F.f==='sel'&&!Q[id]);r.hidden=h;if(!h)c++});f.querySelector('.qnone').hidden=!!c}
   const setQ=(r,v)=>{const id=r.dataset.pid;v=Math.max(0,Math.floor(+v||0));if(v)Q[id]=v;else delete Q[id];paint(r);sum()};
   const vis=()=>rows.filter(r=>!r.hidden).map(r=>r.querySelector('input'));
@@ -738,7 +813,7 @@ function stockForm(type){
     const r=t.closest('.crow');if(r)setQ(r,t.value)});
   f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!f.contains(b))return;const d=b.dataset,r=b.closest('.crow');
     if(r&&d.cs2){setQ(r,(Q[r.dataset.pid]||0)+ +d.cs2);if(F.f==='sel')filt();return}
-    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));filt();return}
+    if(d.cf){F.f=d.cf;f.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===F.f));segMove(f.querySelector('.seg'));filt();return}
     if('cg2' in d){F.g=d.cg2;f.querySelectorAll('[data-cg2]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cg2===F.g));filt();return}
     if('cclr' in d){Object.keys(Q).forEach(k=>delete Q[k]);rows.forEach(paint);sum();filt()}});
   f.onkeydown=e=>{const t=e.target;
@@ -762,7 +837,7 @@ function moveForm(type){
   openDlg(`${isIn?'ส่งของเข้า':'เก็บสินค้าคืน'} · ${esc(S.shops[curShop].name)}`,`<form id="fm"><div class="two"><label>วันที่ <input type="date" name="date" value="${today()}" required></label><label>หมายเหตุ <input name="note"></label></div>
   <div class="lines">${list.map(p=>`<div class="ln"><div class="thumb" style="${p.img?`background-image:url('${p.img}')`:''}"></div><div><div><b>${esc(p.name)}</b></div><div class="info">คงเหลือที่ร้าน ${fm(st[p.id]||0)} · ทุน ${fm(p.cost)} ฿</div></div>${stp('q_'+esc(p.id),'',isIn?null:st[p.id],'จำนวน '+esc(p.name),isIn?'ส่ง':'คืน')}</div>`).join('')}</div></form>`,
   `<div class="ftot"><span>รวม${isIn?'ที่ส่ง':'ที่เก็บคืน'}</span><b class="num" id="mt">0 ชิ้น</b></div><button data-close>ยกเลิก</button><button class="pri" form="fm" type="submit">${ic('ok')}บันทึก${isIn?'การส่งของ':''}</button>`);
-  const f=$('#fm');const sum=()=>{let n=0;f.querySelectorAll('input[name^=q_]').forEach(i=>n+=+i.value||0);$('#mt').textContent=fm(n)+' ชิ้น'};f.oninput=sum;
+  const f=$('#fm');const sum=()=>{let n=0;f.querySelectorAll('input[name^=q_]').forEach(i=>n+=+i.value||0);numTo($('#mt'),n,' ชิ้น')};f.oninput=sum;
   f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);const items=[];for(const[k,v]of fd){if(k.startsWith('q_')&&+v>0)items.push({pid:k.slice(2),qty:Math.floor(+v),cost:+P(k.slice(2)).cost||0})}
     if(!items.length){toast('ใส่จำนวนอย่างน้อย 1 รายการ');return}
     const id=uid();const ev={shop:curShop,type,date:fd.get('date'),note:fd.get('note'),items,no:nextNo(isIn?'DO':'RT'),ts:Date.now()};put('events',id,ev);showDoc(id,ev)};
