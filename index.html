@@ -58,10 +58,10 @@ button.dark:hover{opacity:.9}
 button.ghost{border-color:transparent;background:none;padding:0 10px}
 button.ghost:hover{background:var(--soft)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;transition:border-color .15s ease-out}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:var(--focus-glow)}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;transition:border-color .15s ease-out,box-shadow .15s ease-out}
 input:hover,select:hover,textarea:hover{border-color:var(--mut)}
-input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:var(--focus-glow)}
 input::placeholder,textarea::placeholder{color:var(--mut)}
 textarea{min-height:70px}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}
@@ -124,7 +124,7 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 .it{display:flex;gap:10px;align-items:center}
 /* dialogs */
 dialog{border:1px solid var(--line);padding:0;border-radius:16px;width:min(920px,100vw - 16px);max-width:none;max-height:calc(100dvh - 16px);background:var(--card);color:var(--ink);box-shadow:0 24px 48px -12px #0f172a40;overscroll-behavior:contain}
-dialog::backdrop{background:#0f172a99}
+dialog::backdrop{background:var(--overlay);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
 .dh h3{margin:0;font-size:18px;flex:1}
 .db{padding:16px}
@@ -145,7 +145,7 @@ dialog::backdrop{background:#0f172a99}
 /* delivery quantity table */
 .qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
 .qs{flex:1 1 220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--mut);margin:0}
-.qs:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.qs:focus-within{outline:2px solid var(--acc);outline-offset:1px;border-radius:10px;box-shadow:var(--focus-glow)}
 .qs input{border:0;outline:0;background:none;flex:1;padding:10px 0;min-height:42px;box-shadow:none}
 .qhint{margin:0 0 6px;font-size:13px;color:var(--mut)}
 .qnone{text-align:center;color:var(--mut);padding:16px 0;margin:0}
@@ -366,6 +366,46 @@ button:not(.pri):not(.dark):not([aria-pressed=true]):hover{border-color:color-mi
   .t-page-in{animation:none !important}
   .t-subtle-number .t-subtle-new{animation:none !important}
   .t-subtle-number .t-subtle-old{display:none}}
+/* ---- borrowed from ARC UI, in the app's green: focus glow, blurred overlay, meter, timeline, empty state ---- */
+:root{--focus-glow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent);--overlay:light-dark(rgb(20 32 26/.32),rgb(0 0 0/.6))}
+/* 5 · meter: stock level on central-stock cards */
+.meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)}
+.meter .bar{flex:1;height:6px;border-radius:999px;background:var(--soft);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--acc);transform:scaleX(var(--v,0));transform-origin:left}
+.meter b{font-weight:600;white-space:nowrap}
+.meter.ok b{color:var(--acc-t)}
+.meter.low .bar i{background:var(--warn)}.meter.low b{color:var(--warn)}
+.meter.out .bar i{background:var(--due)}.meter.out b{color:var(--due)}
+/* 6 · timeline: history */
+.tl{list-style:none;margin:0;padding:0}
+.tl-day{margin:20px 0 8px;font:600 14px var(--f-h);color:var(--mut)}
+.tl-day:first-child{margin-top:0}
+.tl li.ev{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding-bottom:12px}
+.tl li.ev::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.tl li.ev.last::before{display:none}
+.tl .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--mut);position:relative;z-index:1}
+.tl .dot .i{width:17px;height:17px}
+.tl .ev.in .dot{color:var(--acc-t);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.tl .ev.count .dot{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.tl .ev.stk .dot{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc-t);border-color:transparent}
+.tl .ev.adj .dot{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.tl .ec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.tl .ec .who{flex:1;min-width:180px}
+.tl .ec .who b{display:block;font-weight:600}
+.tl .ec .who small{color:var(--mut);font-size:13px}
+.tl .ec .amt{text-align:end;font-variant-numeric:tabular-nums}
+.tl .ec .amt b{display:block;font:600 17px var(--f-h)}
+.tl .ec .amt small{color:var(--mut);font-size:12px}
+.tl .ec .ops{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+@media(max-width:600px){.tl .ec .who{min-width:0;flex-basis:100%}.tl .ec .amt{text-align:start}.tl .ec .ops{margin-inline-start:auto}}
+/* 7 · empty state */
+.es{display:grid;justify-items:center;gap:6px;padding:40px 20px}
+.es .es-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--acc-t);margin-bottom:6px}
+.es .es-ic .i{width:26px;height:26px}
+.es h3{margin:0;font:600 17px var(--f-h);color:var(--ink)}
+.es p{margin:0;max-width:40ch;color:var(--mut)}
+.es .row{justify-content:center;margin-top:10px;gap:8px}
+@media (prefers-reduced-motion: reduce){input,select,textarea{transition:none}}
 /* sign-in gate */
 .gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
 .gcard{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;box-shadow:0 12px 32px -16px #0f172a30}
@@ -422,6 +462,7 @@ button.out:hover{background:color-mix(in srgb,var(--due) 8%,transparent)!importa
 <script>
 {
 const IC={
+clipcheck:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
 package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
 store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
 truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
@@ -526,17 +567,34 @@ function vStock(m){
   <div class="acts"><button class="pri" data-act="count" ${units?'':'disabled'}>${ic('check')}ตรวจนับ & คิดเงิน</button><button data-act="in">${ic('truck')}ส่งของเข้า</button><button data-act="ret" ${units?'':'disabled'}>${ic('undo')}เก็บคืน</button></div>
   <div class="hero"><div><b class="num">${fm(units)}</b><span>ชิ้นคงเหลือที่ร้าน</span></div><div><b class="num">${fm(items.filter(p=>st[p.id]>0).length)}</b><span>รายการที่มีของ</span></div><div><b class="num">${fm(val)}</b><span>มูลค่าทุนที่ฝากไว้ (บาท)</span></div><div class="r"><b class="num">${fm(unpaid)}</b><span>ค้างชำระ (บาท)</span></div></div>
   <p class="meta">${['ตรวจนับล่าสุด '+(lc?thDate(lc.date)+' ('+lc.no+')':'— ยังไม่เคย'),shop.cycle&&'รอบ '+shop.cycle,shop.contact,shop.phone].filter(Boolean).map(t=>`<span style="white-space:nowrap">${esc(t)}</span>`).join(' · ')}</p>
-  ${items.length?`<div class="grid">${items.map(p=>card(p,st[p.id]||0,del[p.id]||0)).join('')}</div>`:`<div class="empty"><p style="margin:0 0 12px">ยังไม่มีสินค้าฝากที่ร้านนี้</p><button class="dark" data-act="in">${ic('truck')}ส่งของเข้าครั้งแรก</button></div>`}`;
+  ${items.length?`<div class="grid">${items.map(p=>card(p,st[p.id]||0,del[p.id]||0)).join('')}</div>`:emptyState('store','ยังไม่มีสินค้าฝากที่ร้านนี้','ส่งของเข้าร้านครั้งแรก แล้วกลับมาตรวจนับและคิดเงินเมื่อครบรอบ',`<button class="dark" data-act="in">${ic('truck')}ส่งของเข้าครั้งแรก</button>`)}`;
 }
+/* empty state: icon, what is missing, what to do next */
+function emptyState(icon,title,desc,acts=''){return `<div class="empty es"><span class="es-ic">${ic(icon)}</span><h3>${title}</h3>${desc?`<p>${desc}</p>`:''}${acts?`<div class="row">${acts}</div>`:''}</div>`}
+/* meter: central stock level; bar is relative to the fullest item shown, colour by the same thresholds as the send-goods cards */
+function meter(c,max){const lv=c<=0?'out':c<=2?'low':'ok',t=c<0?'ติดลบ':c===0?'หมด':c<=2?'เหลือน้อย':'พร้อมส่ง';
+  return `<div class="meter ${lv}" role="meter" aria-label="ระดับสต็อกในคลัง" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.max(0,c)}" aria-valuetext="${fm(c)} ชิ้น · ${t}"><span class="bar"><i style="--v:${Math.max(0,Math.min(1,c/max)).toFixed(3)}"></i></span><b>${t}</b></div>`}
 function card(p,q,d){return `<div class="pc"><div class="ph" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':ic('image')}</div><span class="qty num ${q?'':'zero'}">${fm(q)}<small>ชิ้น</small></span><div class="bd"><div class="nm">${esc(p.name)}</div><div class="mt">ทุน ${fm(p.cost)} ฿${p.price?` · ขาย ${fm(p.price)} ฿`:''}</div>${d?`<div class="mt">ส่งเพิ่มรอบนี้ +${fm(d)}</div>`:''}</div></div>`}
 
+/* timeline: events grouped by day, newest first; same data and actions as the old table */
+function timeline(list,label){const icn={in:'truck',count:'receipt',ret:'undo',stk:'pkgplus',adj:'clipcheck'};let out='',day='';
+  list.forEach((e,k)=>{const pcs=(e.items||[]).reduce((a,i)=>a+(+(e.type==='count'?i.sold:e.type==='adj'?(i.remain-i.before):i.qty)||0),0);const isK=e.type==='stk'||e.type==='adj';
+    if(e.date!==day){day=e.date;out+=`<li class="tl-day">${thDate(e.date)}</li>`}
+    const last=k===list.length-1||list[k+1].date!==e.date;
+    const where=isK?'คลังกลาง':esc(S.shops[e.shop]?.name||'-');
+    const qty=`${e.type==='count'?'ขาย ':e.type==='adj'?(pcs>0?'+':''):''}${fm(pcs)} ชิ้น`;
+    const status=e.type==='count'?(e.paid?`<span class="tag paid">ชำระแล้ว</span>`:`<span class="tag due">ค้างชำระ</span><button class="ghost" data-pay="${esc(e.id)}" style="text-decoration:underline;text-underline-offset:3px">รับเงินแล้ว</button>`):'';
+    out+=`<li class="ev ${e.type}${last?' last':''}"><span class="dot">${ic(icn[e.type]||'history')}</span><div class="ec"><div class="who"><b>${label[e.type]} · ${where}</b><small>${esc(e.no||'')}${e.note?' · '+esc(e.note):''}</small></div>
+      <div class="amt">${e.type==='count'?`<b>${fb(e.total)} ฿</b><small>${qty}</small>`:`<b>${qty}</b>`}</div>
+      <div class="ops">${status}${isK?'':`<button class="ghost" data-doc="${esc(e.id)}" aria-label="ดูเอกสาร ${esc(e.no||'')}">${ic('receipt')}</button>`}<button class="ghost" data-delev="${esc(e.id)}" aria-label="ลบ ${esc(e.no||'')}">${ic('trash')}</button></div></div></li>`});
+  return `<ol class="tl" aria-label="ประวัติ">${out}</ol>`}
 function vHistory(m){
   const list=evs(null).reverse();
   const unpaid=list.filter(e=>e.type==='count'&&!e.paid).reduce((a,e)=>a+(e.total||0),0);
   const sales=list.filter(e=>e.type==='count').reduce((a,e)=>a+(e.total||0),0);
   const label={in:'ส่งของเข้า',count:'ตรวจนับ/คิดเงิน',ret:'เก็บคืน',stk:'รับเข้าคลัง',adj:'ตรวจนับคลัง'};
   m.innerHTML=`<div class="hero"><div><b class="num">${fm(sales)}</b><span>ยอดเรียกเก็บรวม (บาท)</span></div><div class="r"><b class="num">${fm(unpaid)}</b><span>ค้างชำระ (บาท)</span></div><div><b class="num">${fm(list.filter(e=>e.type==='count').length)}</b><span>รอบที่คิดเงินแล้ว</span></div></div>
-  ${list.length?`<table class="stack"><thead><tr><th>วันที่</th><th>ร้าน</th><th>รายการ</th><th>เลขที่</th><th class="n">ชิ้น</th><th class="n">ยอด (บาท)</th><th>สถานะ</th><th></th></tr></thead><tbody>${list.map(e=>{const pcs=(e.items||[]).reduce((a,i)=>a+(+(e.type==='count'?i.sold:e.type==='adj'?(i.remain-i.before):i.qty)||0),0);const isK=e.type==='stk'||e.type==='adj';return `<tr><td>${thDate(e.date)}</td><td>${isK?'<span style="color:var(--mut)">คลังกลาง</span>':esc(S.shops[e.shop]?.name||'-')}</td><td><span class="tag ${e.type}">${label[e.type]}</span></td><td>${esc(e.no||'')}</td><td class="n">${e.type==='count'?'ขาย ':e.type==='adj'?(pcs>0?'+':''):''}${fm(pcs)}</td><td class="n">${e.type==='count'?fb(e.total):''}</td><td>${e.type==='count'?(e.paid?`<span class="tag paid">ชำระแล้ว</span>`:`<div class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag due">ค้างชำระ</span><button class="ghost" data-pay="${esc(e.id)}" style="text-decoration:underline;text-underline-offset:3px">รับเงินแล้ว</button></div>`):''}</td><td><div class="row" style="gap:2px;flex-wrap:nowrap">${isK?'':`<button class="ghost" data-doc="${esc(e.id)}" aria-label="ดูเอกสาร">${ic('receipt')}</button>`}<button class="ghost" data-delev="${esc(e.id)}" aria-label="ลบ">${ic('trash')}</button></div></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">ยังไม่มีประวัติ</div>`}`;
+  ${list.length?timeline(list,label):emptyState('history','ยังไม่มีประวัติ','การส่งของ ตรวจนับ เก็บคืน และรับเข้าคลัง จะขึ้นที่นี่ตามวันที่')}`;
 }
 
 /* product categories: from the 3D Model catalog (catSrc 'mw', kept in sync) or typed by hand (catSrc 'manual') */
@@ -569,17 +627,18 @@ function vProducts(m){
   const cu=ps.reduce((a,p)=>a+Math.max(0,cs[p.id]||0),0),cv=ps.reduce((a,p)=>a+Math.max(0,cs[p.id]||0)*(+p.cost||0),0);
   const ou=ps.reduce((a,p)=>a+(out[p.id]||0),0),neg=ps.filter(p=>(cs[p.id]||0)<0).length;
   const lastAdj=evs(null).filter(e=>e.type==='adj').pop();
+  const mx=Math.max(1,...ps.map(p=>cs[p.id]||0));
   const fl=catF.g?` (${esc(catF.s||catF.g)})`:'';
   m.innerHTML=all.length?`<div class="acts"><button class="pri" data-act="stk">${ic('pkgplus')}รับเข้าคลัง</button><button data-act="adj">${ic('check')}ตรวจนับคลัง</button><span class="sp"></span><button data-act="pick">${ic('layers')}เลือกจาก Model</button><button data-act="newp">${ic('plus')}เพิ่มสินค้าเอง</button></div>
   ${catChips(all)}<div class="hero"><div><b class="num">${fm(cu)}</b><span>ชิ้นในคลังกลาง${fl}</span></div><div><b class="num">${fm(cv)}</b><span>มูลค่าทุนในคลัง (บาท)</span></div><div><b class="num">${fm(ou)}</b><span>ชิ้นที่ฝากอยู่ตามร้าน</span></div><div><b class="num">${fm(cu+ou)}</b><span>รวมทั้งหมด (ชิ้น)</span></div></div>
   <p class="meta">${['ตรวจนับคลังล่าสุด '+(lastAdj?thDate(lastAdj.date):'— ยังไม่เคย'),'ส่งของเข้าร้านจะหักจากคลัง · เก็บคืนจะกลับเข้าคลัง'].map(t=>`<span>${esc(t)}</span>`).join(' · ')}${neg?` · <span class="warn">${fm(neg)} รายการติดลบ — กด "ตรวจนับคลัง" เพื่อใส่ยอดจริง</span>`:''}${noCost?` · <span class="warn">${fm(noCost)} รายการยังไม่ตั้งราคาทุน</span>`:''}</p>
-  ${ps.length?'':`<div class="empty">ไม่มีสินค้าในหมวดนี้</div>`}<div class="grid">${ps.map(p=>{const c=cs[p.id]||0,o=out[p.id]||0;return `<div class="pc"><div class="ph" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':ic('image')}</div><span class="qty num ${c>0?'':'zero'}">${fm(c)}<small>ในคลัง</small></span><div class="bd">${p.cat?`<span class="pcat" title="${esc(p.catGroup&&p.catGroup!==p.cat?p.catGroup+' › '+p.cat:p.cat)}">${esc(p.cat)}</span>`:''}<div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.sku||'')} ${+p.cost?`ทุน ${fm(p.cost)} ฿`:'<span class="warn">ยังไม่ตั้งราคาทุน</span>'}${p.price?` · ขาย ${fm(p.price)} ฿`:''}</div><div class="mt">ฝากตามร้าน ${fm(o)} · รวม ${fm(c+o)}</div></div><div class="act"><button class="ghost" data-editp="${esc(p.id)}">${ic('pencil')}แก้ไข</button></div></div>`}).join('')}</div>`
-  :`<div class="empty"><p style="margin:0 0 12px">ยังไม่มีสินค้า</p><button class="dark" data-act="pick">${ic('layers')}เลือกจาก Model ที่เคย Print</button> <button data-act="newp">${ic('plus')}เพิ่มเอง</button></div>`;
+  ${ps.length?'':emptyState('search','ไม่มีสินค้าในหมวดนี้','ลองเลือกหมวดอื่น หรือดูทั้งหมด',`<button data-cg="">ดูสินค้าทั้งหมด</button>`)}<div class="grid">${ps.map(p=>{const c=cs[p.id]||0,o=out[p.id]||0;return `<div class="pc"><div class="ph" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':ic('image')}</div><span class="qty num ${c>0?'':'zero'}">${fm(c)}<small>ในคลัง</small></span><div class="bd">${p.cat?`<span class="pcat" title="${esc(p.catGroup&&p.catGroup!==p.cat?p.catGroup+' › '+p.cat:p.cat)}">${esc(p.cat)}</span>`:''}<div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.sku||'')} ${+p.cost?`ทุน ${fm(p.cost)} ฿`:'<span class="warn">ยังไม่ตั้งราคาทุน</span>'}${p.price?` · ขาย ${fm(p.price)} ฿`:''}</div><div class="mt">ฝากตามร้าน ${fm(o)} · รวม ${fm(c+o)}</div>${meter(c,mx)}</div><div class="act"><button class="ghost" data-editp="${esc(p.id)}">${ic('pencil')}แก้ไข</button></div></div>`}).join('')}</div>`
+  :emptyState('package','ยังไม่มีสินค้า','เลือกจากโมเดลที่เคย Print หรือเพิ่มสินค้าเอง แล้วตั้งราคาทุน',`<button class="dark" data-act="pick">${ic('layers')}เลือกจาก Model ที่เคย Print</button><button data-act="newp">${ic('plus')}เพิ่มเอง</button>`);
 }
 function vShops(m){
   const sh=shops();
   m.innerHTML=`<div class="row"><h2 style="margin:0">ร้านที่ฝากขาย (${sh.length})</h2><span class="sp"></span><button class="pri" data-act="news">${ic('plus')}เพิ่มร้าน</button></div>
-  ${sh.length?`<table class="stack"><thead><tr><th>ร้าน</th><th>ผู้ติดต่อ</th><th>โทร</th><th class="n">ชิ้นคงเหลือ</th><th class="n">มูลค่าทุน</th><th></th></tr></thead><tbody>${sh.map(s=>{const st=stockOf(s.id);let u=0,v=0;for(const k in st){u+=st[k];v+=st[k]*(+P(k).cost||0)}return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.contact||'')}</td><td>${esc(s.phone||'')}</td><td class="n">${fm(u)}</td><td class="n">${fm(v)}</td><td><button class="ghost" data-edits="${esc(s.id)}">${ic('pencil')}แก้ไข</button></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">ยังไม่มีร้าน</div>`}`;
+  ${sh.length?`<table class="stack"><thead><tr><th>ร้าน</th><th>ผู้ติดต่อ</th><th>โทร</th><th class="n">ชิ้นคงเหลือ</th><th class="n">มูลค่าทุน</th><th></th></tr></thead><tbody>${sh.map(s=>{const st=stockOf(s.id);let u=0,v=0;for(const k in st){u+=st[k];v+=st[k]*(+P(k).cost||0)}return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.contact||'')}</td><td>${esc(s.phone||'')}</td><td class="n">${fm(u)}</td><td class="n">${fm(v)}</td><td><button class="ghost" data-edits="${esc(s.id)}">${ic('pencil')}แก้ไข</button></td></tr>`}).join('')}</tbody></table>`:emptyState('store','ยังไม่มีร้าน','เพิ่มร้านที่ฝากขาย พร้อมผู้ติดต่อและรอบตรวจนับ',`<button class="dark" data-act="news">${ic('plus')}เพิ่มร้าน</button>`)}`;
 }
 function vSettings(m){
   const s=set();const lsHas=cloud&&local&&Object.keys(local.products||{}).length;
